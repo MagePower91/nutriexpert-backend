@@ -118,28 +118,33 @@ GET /api/cultivos → 200
 
 | Método | Ruta | Respuesta |
 |---|---|---|
-| POST | `/api/registros` | 201 + registro con `id` · 200 si ya existía · 400 |
-| GET | `/api/registros?usuarioId={id}` | 200 + lista |
-| GET | `/api/registros/{id}` | 200 · 404 |
-| PUT | `/api/registros/{id}` | 200 + registro actualizado · 400 · 404 |
-| DELETE | `/api/registros/{id}` | 204 · 404 |
+| POST | `/api/registros` | 201 + registro · 200 si ya existía · 400 · 409 |
+| GET | `/api/registros?usuarioId={id}` | 200 + lista (incluye los eliminados) |
+| GET | `/api/registros/{uuid}` | 200 · 404 |
+| PUT | `/api/registros/{uuid}` | 200 + registro actualizado · 400 · 404 · 409 |
+| DELETE | `/api/registros/{uuid}?version={n}` | 204 · 404 · 409 |
 
 ```json
 POST /api/registros
-{ "idLocal": 7, "usuarioId": 1, "cultivo": "Palto", "lote": "L-01",
+{ "uuid": "3f0c8a52-6d0e-4b7a-9a53-0c1f6f1f2a11", "version": 0,
+  "idLocal": 7, "usuarioId": 1, "cultivo": "Palto", "lote": "L-01",
   "metaRendimiento": 12.0, "eficienciaRiego": 85.0,
   "n": 84.7, "p2o5": 28.2, "k2o": 112.9, "cao": 42.4, "mgo": 21.2,
   "creadoEn": 1795600000000 }
 
-201 → el mismo objeto más "id": 15
+201 → el mismo objeto más "id": 15 y "eliminado": false
 400 → { "error": "eficienciaRiego debe estar entre 1 y 100" }
+409 → { "error": "El registro cambio en el servidor: version actual 2" }
 ```
 
-Reglas:
-- Validación con `@Valid`: lote y cultivo no vacíos, `eficienciaRiego` entre 1 y 100, nutrientes ≥ 0.
-- **Sin duplicados:** `usuarioId + idLocal` es único. Si la app reenvía un registro, se devuelve el que ya existe (200). Reintentar la sincronización es seguro.
+Reglas (el objetivo es **no perder datos**):
+- **`uuid`:** lo crea el teléfono, incluso sin señal, y es único entre todos los teléfonos. `idLocal` es solo informativo porque se repite. Reenviar un registro no lo duplica (200).
+- **`version`:** sube en 1 con cada cambio. La app envía la versión que conocía al editar o borrar. Si el registro ya cambió, se responde **409 y no se modifica nada**: la app guarda su edición como una copia.
+- **Borrado lógico:** `DELETE` marca `eliminado = true`. La fila sigue en la base y los demás teléfonos se enteran al sincronizar.
+- **Actualizar (PUT):** cambia cultivo, lote, meta, eficiencia y nutrientes. `id`, `uuid`, `idLocal`, `usuarioId` y `creadoEn` no se modifican.
+- **Base de una versión anterior:** `data.sql` le asigna uuid y versión a los registros existentes al arrancar, sin borrar nada.
+- Validación: lote y cultivo no vacíos, `eficienciaRiego` entre 1 y 100, nutrientes ≥ 0.
 - El cultivo se valida contra `ms-catalogo`. Si `ms-catalogo` no responde, el registro se acepta igual para no bloquear la sincronización (queda en el log).
-- **Actualizar (PUT):** cambia cultivo, lote, meta, eficiencia y nutrientes. `id`, `idLocal`, `usuarioId` y `creadoEn` no se modifican aunque vengan distintos en el cuerpo.
 - La foto no se envía: queda solo en el teléfono.
 
 ## Despliegue en AWS Academy (EC2)
