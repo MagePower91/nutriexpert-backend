@@ -1,7 +1,9 @@
 package cl.duoc.nutriexpert.registros.controller;
 
+import cl.duoc.nutriexpert.registros.exception.ConflictoException;
 import cl.duoc.nutriexpert.registros.exception.DatoInvalidoException;
 import cl.duoc.nutriexpert.registros.exception.RecursoNoEncontradoException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -49,6 +51,17 @@ public class ManejadorErrores {
     @ExceptionHandler(DatoInvalidoException.class)
     public ResponseEntity<Map<String, String>> datoInvalido(DatoInvalidoException e) {
         return error(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(ConflictoException.class)
+    public ResponseEntity<Map<String, String>> conflicto(ConflictoException e) {
+        return error(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    // Dos telefonos guardaron en el mismo instante: @Version deja pasar solo a uno.
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, String>> cambioSimultaneo(OptimisticLockingFailureException e) {
+        return error(HttpStatus.CONFLICT, "El registro cambio en el servidor");
     }
 
     private ResponseEntity<Map<String, String>> error(HttpStatus estado, String mensaje) {

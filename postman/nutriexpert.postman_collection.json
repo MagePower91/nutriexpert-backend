@@ -26,8 +26,12 @@
       "value": "1"
     },
     {
-      "key": "registroId",
-      "value": "1"
+      "key": "registroUuid",
+      "value": ""
+    },
+    {
+      "key": "registroVersion",
+      "value": "0"
     }
   ],
   "item": [
@@ -485,7 +489,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idLocal\": 7,\n  \"usuarioId\": {{usuarioId}},\n  \"cultivo\": \"Palto\",\n  \"lote\": \"L-01\",\n  \"metaRendimiento\": 12.0,\n  \"eficienciaRiego\": 85.0,\n  \"n\": 84.7,\n  \"p2o5\": 28.2,\n  \"k2o\": 112.9,\n  \"cao\": 42.4,\n  \"mgo\": 21.2,\n  \"creadoEn\": 1795600000000\n}",
+              "raw": "{\n  \"uuid\": \"{{registroUuid}}\",\n  \"version\": {{registroVersion}},\n  \"idLocal\": 7,\n  \"usuarioId\": {{usuarioId}},\n  \"cultivo\": \"Palto\",\n  \"lote\": \"L-01\",\n  \"metaRendimiento\": 12.0,\n  \"eficienciaRiego\": 85.0,\n  \"n\": 84.7,\n  \"p2o5\": 28.2,\n  \"k2o\": 112.9,\n  \"cao\": 42.4,\n  \"mgo\": 21.2,\n  \"creadoEn\": 1795600000000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -499,8 +503,17 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Responde 201 o 200\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
-                  "pm.collectionVariables.set(\"registroId\", pm.response.json().id);"
+                  "pm.test(\"Responde 201 o 200\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"registroUuid\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.collectionVariables.set(\"registroVersion\", 0);"
                 ]
               }
             }
@@ -529,7 +542,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idLocal\": 7,\n  \"usuarioId\": {{usuarioId}},\n  \"cultivo\": \"Palto\",\n  \"lote\": \"L-01\",\n  \"metaRendimiento\": 12.0,\n  \"eficienciaRiego\": 85.0,\n  \"n\": 84.7,\n  \"p2o5\": 28.2,\n  \"k2o\": 112.9,\n  \"cao\": 42.4,\n  \"mgo\": 21.2,\n  \"creadoEn\": 1795600000000\n}",
+              "raw": "{\n  \"uuid\": \"{{registroUuid}}\",\n  \"version\": {{registroVersion}},\n  \"idLocal\": 7,\n  \"usuarioId\": {{usuarioId}},\n  \"cultivo\": \"Palto\",\n  \"lote\": \"L-01\",\n  \"metaRendimiento\": 12.0,\n  \"eficienciaRiego\": 85.0,\n  \"n\": 84.7,\n  \"p2o5\": 28.2,\n  \"k2o\": 112.9,\n  \"cao\": 42.4,\n  \"mgo\": 21.2,\n  \"creadoEn\": 1795600000000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -544,7 +557,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Mismo id\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"registroId\"))));"
+                  "pm.test(\"Mismo uuid\", () => pm.expect(pm.response.json().uuid).to.eql(pm.collectionVariables.get(\"registroUuid\")));"
                 ]
               }
             }
@@ -573,7 +586,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idLocal\": 8,\n  \"usuarioId\": 1,\n  \"cultivo\": \"Palto\",\n  \"lote\": \"L-01\",\n  \"metaRendimiento\": 12.0,\n  \"eficienciaRiego\": 150.0,\n  \"n\": 84.7,\n  \"p2o5\": 28.2,\n  \"k2o\": 112.9,\n  \"cao\": 42.4,\n  \"mgo\": 21.2,\n  \"creadoEn\": 1795600000000\n}",
+              "raw": "{\n  \"uuid\": \"{{registroUuid}}\",\n  \"version\": {{registroVersion}},\n  \"idLocal\": 8,\n  \"usuarioId\": 1,\n  \"cultivo\": \"Palto\",\n  \"lote\": \"L-01\",\n  \"metaRendimiento\": 12.0,\n  \"eficienciaRiego\": 150.0,\n  \"n\": 84.7,\n  \"p2o5\": 28.2,\n  \"k2o\": 112.9,\n  \"cao\": 42.4,\n  \"mgo\": 21.2,\n  \"creadoEn\": 1795600000000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -630,19 +643,19 @@
           ]
         },
         {
-          "name": "Registro por id (200)",
+          "name": "Registro por uuid (200)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{registros}}/api/registros/{{registroId}}",
+              "raw": "{{registros}}/api/registros/{{registroUuid}}",
               "host": [
                 "{{registros}}"
               ],
               "path": [
                 "api",
                 "registros",
-                "{{registroId}}"
+                "{{registroUuid}}"
               ]
             },
             "description": ""
@@ -670,20 +683,20 @@
               }
             ],
             "url": {
-              "raw": "{{registros}}/api/registros/{{registroId}}",
+              "raw": "{{registros}}/api/registros/{{registroUuid}}",
               "host": [
                 "{{registros}}"
               ],
               "path": [
                 "api",
                 "registros",
-                "{{registroId}}"
+                "{{registroUuid}}"
               ]
             },
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idLocal\": 7,\n  \"usuarioId\": {{usuarioId}},\n  \"cultivo\": \"Palto\",\n  \"lote\": \"L-01\",\n  \"metaRendimiento\": 14.0,\n  \"eficienciaRiego\": 85.0,\n  \"n\": 98.8,\n  \"p2o5\": 32.9,\n  \"k2o\": 131.8,\n  \"cao\": 49.4,\n  \"mgo\": 24.7,\n  \"creadoEn\": 1795600000000\n}",
+              "raw": "{\n  \"uuid\": \"{{registroUuid}}\",\n  \"version\": {{registroVersion}},\n  \"idLocal\": 7,\n  \"usuarioId\": {{usuarioId}},\n  \"cultivo\": \"Palto\",\n  \"lote\": \"L-01\",\n  \"metaRendimiento\": 14.0,\n  \"eficienciaRiego\": 85.0,\n  \"n\": 98.8,\n  \"p2o5\": 32.9,\n  \"k2o\": 131.8,\n  \"cao\": 49.4,\n  \"mgo\": 24.7,\n  \"creadoEn\": 1795600000000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -705,6 +718,50 @@
           ]
         },
         {
+          "name": "Actualizar sobre una version antigua (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{registros}}/api/registros/{{registroUuid}}",
+              "host": [
+                "{{registros}}"
+              ],
+              "path": [
+                "api",
+                "registros",
+                "{{registroUuid}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uuid\": \"{{registroUuid}}\",\n  \"version\": {{registroVersion}},\n  \"idLocal\": 7,\n  \"usuarioId\": {{usuarioId}},\n  \"cultivo\": \"Palto\",\n  \"lote\": \"L-02\",\n  \"metaRendimiento\": 14.0,\n  \"eficienciaRiego\": 85.0,\n  \"n\": 98.8,\n  \"p2o5\": 32.9,\n  \"k2o\": 131.8,\n  \"cao\": 49.4,\n  \"mgo\": 24.7,\n  \"creadoEn\": 1795600000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Actualizar inexistente (404)",
           "request": {
             "method": "PUT",
@@ -715,20 +772,20 @@
               }
             ],
             "url": {
-              "raw": "{{registros}}/api/registros/99999",
+              "raw": "{{registros}}/api/registros/no-existe",
               "host": [
                 "{{registros}}"
               ],
               "path": [
                 "api",
                 "registros",
-                "99999"
+                "no-existe"
               ]
             },
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idLocal\": 7,\n  \"usuarioId\": {{usuarioId}},\n  \"cultivo\": \"Palto\",\n  \"lote\": \"L-01\",\n  \"metaRendimiento\": 14.0,\n  \"eficienciaRiego\": 85.0,\n  \"n\": 98.8,\n  \"p2o5\": 32.9,\n  \"k2o\": 131.8,\n  \"cao\": 49.4,\n  \"mgo\": 24.7,\n  \"creadoEn\": 1795600000000\n}",
+              "raw": "{\n  \"uuid\": \"{{registroUuid}}\",\n  \"version\": {{registroVersion}},\n  \"idLocal\": 7,\n  \"usuarioId\": {{usuarioId}},\n  \"cultivo\": \"Palto\",\n  \"lote\": \"L-01\",\n  \"metaRendimiento\": 14.0,\n  \"eficienciaRiego\": 85.0,\n  \"n\": 98.8,\n  \"p2o5\": 32.9,\n  \"k2o\": 131.8,\n  \"cao\": 49.4,\n  \"mgo\": 24.7,\n  \"creadoEn\": 1795600000000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -754,14 +811,20 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{registros}}/api/registros/{{registroId}}",
+              "raw": "{{registros}}/api/registros/{{registroUuid}}?version=1",
               "host": [
                 "{{registros}}"
               ],
               "path": [
                 "api",
                 "registros",
-                "{{registroId}}"
+                "{{registroUuid}}"
+              ],
+              "query": [
+                {
+                  "key": "version",
+                  "value": "1"
+                }
               ]
             },
             "description": ""
@@ -784,14 +847,20 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{registros}}/api/registros/99999",
+              "raw": "{{registros}}/api/registros/no-existe?version=0",
               "host": [
                 "{{registros}}"
               ],
               "path": [
                 "api",
                 "registros",
-                "99999"
+                "no-existe"
+              ],
+              "query": [
+                {
+                  "key": "version",
+                  "value": "0"
+                }
               ]
             },
             "description": ""

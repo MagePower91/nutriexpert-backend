@@ -27,7 +27,7 @@ public class RegistroController {
         this.service = service;
     }
 
-    // 201 si se creo; 200 si ya existia (la app reintento). En ambos casos la app lo marca sincronizado.
+    // 201 si se creo; 200 si ya existia (la app reintento); 409 si otro telefono lo cambio entre medio.
     @PostMapping
     public ResponseEntity<Registro> guardar(@Valid @RequestBody Registro registro) {
         RegistroService.ResultadoGuardar resultado = service.guardar(registro);
@@ -40,20 +40,22 @@ public class RegistroController {
         return service.listarPorUsuario(usuarioId);
     }
 
-    @GetMapping("/{id}")
-    public Registro buscar(@PathVariable Long id) {
-        return service.buscarPorId(id);
+    @GetMapping("/{uuid}")
+    public Registro buscar(@PathVariable String uuid) {
+        return service.buscarPorUuid(uuid);
     }
 
-    // 200 con el registro actualizado · 400 datos inválidos · 404 si no existe.
-    @PutMapping("/{id}")
-    public Registro actualizar(@PathVariable Long id, @Valid @RequestBody Registro registro) {
-        return service.actualizar(id, registro);
+    // 200 actualizado · 400 datos invalidos · 404 no existe · 409 otro telefono lo cambio antes
+    @PutMapping("/{uuid}")
+    public Registro actualizar(@PathVariable String uuid, @Valid @RequestBody Registro registro) {
+        return service.actualizar(uuid, registro);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> borrar(@PathVariable Long id) {
-        service.borrar(id);
+    // Borrado logico: queda en la base con eliminado = true.
+    // 204 borrado · 404 no existe · 409 otro telefono lo cambio antes
+    @DeleteMapping("/{uuid}")
+    public ResponseEntity<Void> borrar(@PathVariable String uuid, @RequestParam Long version) {
+        service.borrar(uuid, version);
         return ResponseEntity.noContent().build();
     }
 }
