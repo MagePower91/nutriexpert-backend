@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface RegistroRepository extends JpaRepository<Registro, Long> {
-    Optional<Registro> findByUsuarioIdAndIdLocal(Long usuarioId, Long idLocal);
+    Optional<Registro> findByUuid(String uuid);
 
     List<Registro> findByUsuarioIdOrderByCreadoEnDesc(Long usuarioId);
 }
